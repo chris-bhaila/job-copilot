@@ -9,7 +9,7 @@ SKILLS = {
     "programming": ["Python", "JavaScript", "PHP", "Java", "C", "C#"],
     "data": ["Web Scraping (BeautifulSoup)", "Data Cleaning", "MySQL", "PostgreSQL", "Matplotlib", "Plotly"],
     "web_backend": ["Django", "Laravel", "REST APIs", "FastAPI"],
-    "tools": ["Git", "Jupyter", "MATLAB", "Docker"],
+    "tools": ["Git", "Jupyter", "MATLAB"],
 }
 
 EXPERIENCE = [

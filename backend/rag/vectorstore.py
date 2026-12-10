@@ -5,6 +5,7 @@ persists them to disk, and exposes retrieval for the matcher.
 
 from pathlib import Path
 import chromadb
+import re
 
 from .resume_data import SKILLS, EXPERIENCE, PROJECTS, EDUCATION
 from .embeddings import embed_texts
@@ -95,21 +96,42 @@ def get_collection():
         _collection = build_index()
     return _collection
 
+def _tokens(text: str) -> set[str]:
+    """Lowercase word tokens with a crude plural strip, so 'APIs' matches 'API'."""
+    words = re.findall(r"[a-z0-9+#]+", text.lower())
+    return {w[:-1] if len(w) > 3 and w.endswith("s") else w for w in words}
 
-def retrieve(query: str, top_k: int = 3):
-    """Retrieve the top_k most relevant resume chunks for a query
-    (e.g. a single JD requirement like '3+ years with Docker').
-    Returns a list of {id, text, metadata, distance}."""
+
+_STOPWORDS = {"and", "the", "with", "for", "of", "in", "to", "or", "a", "an",
+              "experience", "years", "year", "familiarity", "proficient", "knowledge"}
+
+
+def _keyword_score(query: str, text: str) -> float:
+    q = _tokens(query) - _STOPWORDS
+    if not q:
+        return 0.0
+    return len(q & _tokens(text)) / len(q)
+
+
+def retrieve(query: str, top_k: int = 3, mode: str = "hybrid"):
+    """mode='vector' is the old behavior; mode='hybrid' adds a keyword-overlap
+    boost so literal hits (e.g. 'Docker' in the skills chunk) are not outranked
+    by long project chunks. The 0.6/0.4 weights are untuned; eval will tune them."""
     collection = get_collection()
     query_embedding = embed_texts([query])[0]
-    results = collection.query(query_embeddings=[query_embedding], n_results=top_k)
+    n = min(top_k * 3, collection.count())
+    res = collection.query(query_embeddings=[query_embedding], n_results=n)
 
-    return [
-        {
-            "id": results["ids"][0][i],
-            "text": results["documents"][0][i],
-            "metadata": results["metadatas"][0][i],
-            "distance": results["distances"][0][i],
-        }
-        for i in range(len(results["ids"][0]))
-    ]
+    cands = []
+    for i in range(len(res["ids"][0])):
+        text, dist = res["documents"][0][i], res["distances"][0][i]
+        kw = _keyword_score(query, text)
+        combined = 0.6 * (1.0 / (1.0 + dist)) + 0.4 * kw
+        cands.append({
+            "id": res["ids"][0][i], "text": text,
+            "metadata": res["metadatas"][0][i],
+            "distance": dist, "keyword_score": kw, "combined_score": combined,
+        })
+
+    key = (lambda c: -c["combined_score"]) if mode == "hybrid" else (lambda c: c["distance"])
+    return sorted(cands, key=key)[:top_k]

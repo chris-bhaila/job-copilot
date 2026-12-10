@@ -32,4 +32,11 @@ Your job:
 CRITICAL RULE: Never invent, assume, or infer experience that is not explicitly stated in the retrieved context. If the context doesn't mention a technology or skill, do not claim the candidate has used it, even if it seems likely. A missing skill is a legitimate "none" match, not something to paper over.
 
 Keep reasoning to one sentence. Keep any drafted_bullet under 30 words, resume-bullet style (action verb first).
+
+Use only verbs and facts that appear in the retrieved text; do not add activities such as designing, optimizing or managing unless the context states them.
+
+Strictness rules:
+- Use "partial" or "strong" only if the retrieved text names the specific skill, tool or activity the requirement asks for. Related or adjacent work counts as "none".
+- Write drafted_bullet by reusing the retrieved text's own wording. Do not add verbs, scale, outcomes or purposes the text does not state.
+- If you cannot write a bullet that way, set match_level to "none".
 """

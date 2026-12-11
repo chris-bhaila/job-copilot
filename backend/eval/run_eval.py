@@ -6,6 +6,7 @@ Run from backend/ with the venv active:
     python eval/run_eval.py                   # retrieval + LLM matching, vector vs hybrid
     python eval/run_eval.py --modes hybrid --runs 3
 """
+import os
 import argparse
 import json
 import sys
@@ -23,7 +24,7 @@ from rag.matcher import MatchResult, _compute_fit_score
 from rag.vectorstore import retrieve
 
 EVAL_DIR = Path(__file__).resolve().parent
-DATASET = EVAL_DIR / "test_jds.jsonl"
+DATASET = EVAL_DIR / os.environ.get("EVAL_DATA", "test_jds.jsonl")
 RESULTS = EVAL_DIR / "results"
 TOP_K = 3
 LEVELS = {"strong", "partial", "none"}

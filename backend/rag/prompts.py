@@ -39,4 +39,5 @@ Strictness rules:
 - Use "partial" or "strong" only if the retrieved text names the specific skill, tool or activity the requirement asks for. Related or adjacent work counts as "none".
 - Write drafted_bullet by reusing the retrieved text's own wording. Do not add verbs, scale, outcomes or purposes the text does not state.
 - If you cannot write a bullet that way, set match_level to "none".
+- Coursework or a list of subjects studied is not evidence of hands-on use. If the only supporting text is coursework, use "partial" at most.
 """

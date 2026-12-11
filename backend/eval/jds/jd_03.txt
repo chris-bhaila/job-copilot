@@ -1,0 +1,41 @@
+We are looking for a skilled Data Engineer / AI-ML Engineer with hands-on experience in data processing, machine learning, and AI-driven solutions. The ideal candidate should be comfortable working with large datasets, developing ETL/ELT pipelines, building machine learning models, and implementing AI-powered applications using Large Language Models (LLMs).
+Key Responsibilities
+
+Design, develop, and maintain ETL/ELT data pipelines using Python and PySpark.
+Perform data cleaning, preprocessing, exploratory data analysis (EDA), and reporting.
+Develop and implement machine learning models for prediction, classification, clustering, and forecasting.
+Work on NLP applications, including sentiment analysis and chatbot development.
+Develop Generative AI applications using LLMs, RAG architectures, embeddings, and vector databases.
+Build and optimize data integration workflows to ensure data quality, consistency, and reliability.
+Work with databases and data warehousing solutions to manage and process structured data.
+Evaluate, optimize, and deploy machine learning models and AI-based solutions.
+Collaborate with technical teams to develop scalable, data-driven applications.
+
+Required Technical Skills
+
+Programming: Python, SQL, C/C++.
+Data Engineering: PySpark, ETL/ELT Pipelines, JDBC, Data Warehousing.
+Machine Learning: Scikit-learn, TensorFlow, PyTorch, MLflow.
+Generative AI: LLMs, RAG, Embeddings, FAISS, Pinecone, ChromaDB.
+NLP: NLTK, spaCy, Gensim, BERT.
+Data Analysis: Pandas, NumPy, Matplotlib, Seaborn.
+Databases: MySQL, ClickHouse.
+
+Qualifications
+
+Bachelor's degree in Computer Engineering, Computer Science, or a related field.
+Practical experience in Data Engineering, Machine Learning, or AI development.
+Understanding of data pipelines, machine learning algorithms, and AI architectures.
+Ability to develop practical solutions to real-world data and AI problems.
+
+Preferred Experience
+
+Experience developing RAG-based document question-answering systems.
+Experience building NLP-based chatbots and AI-powered applications.
+Knowledge of model evaluation, pipeline optimization, and data validation.
+Experience working with cloud-based data infrastructure and model deployment.
+
+Additional Advantage
+
+Experience working on end-to-end AI/ML projects.
+Ability to communicate technical concepts and collaborate with cross-functional teams.

@@ -1,0 +1,22 @@
+About the job
+Palm Mind Technology is at the forefront of innovation, dedicated to creating cutting-edge software solutions that empower businesses and enhance user experiences. We are seeking a motivated candidate to join our dynamic team, where you will have the opportunity to work on exciting projects and contribute to the development of robust applications using the MERN stack. This role is ideal for someone passionate about technology and eager to make a meaningful impact in a collaborative environment.
+Key Responsibilities
+
+Design and develop efficient, reusable, and reliable code using MongoDB, Express.js, React.js, and Node.js.
+Collaborate with cross-functional teams to define, design, and ship new features.
+Optimize applications for maximum speed and scalability.
+Implement and maintain APIs for seamless integration with back-end services.
+Prior experience working with CRM or SaaS products is required.
+Participate in code reviews and provide constructive feedback to peers.
+Troubleshoot and debug applications to enhance performance and user experience.
+Stay updated with emerging technologies and industry trends to continuously improve the development process.
+
+Qualifications
+
+Proven experience in developing web applications using the MERN stack.
+Strong understanding of JavaScript, HTML, CSS, and responsive design principles.
+Experience with version control systems, particularly Git.
+Ability to work independently and as part of a team in a fast-paced environment.
+Excellent problem-solving skills and attention to detail.
+A Bachelor's degree in Computer Science or a related field is preferred.
+Must have 3–4 years of experience in related fields.

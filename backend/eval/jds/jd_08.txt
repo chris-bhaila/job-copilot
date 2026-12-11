@@ -1,0 +1,37 @@
+Software Engineer (data processing systems)
+
+Job Overview:
+We are seeking a Software Engineer with expertise in building scalable data processing systems using Python, Java, and SQL. This role focuses on designing and implementing high-performance data workflows for large-scale analytics in a cloud-based environment.
+
+You will collaborate with engineers, product managers, and DevOps teams to build, optimize, and maintain data pipelines and processing frameworks.
+
+Roles & Responsibilities:
+- Design, develop, and maintain scalable ETL and data processing pipelines using Python and SQL.
+- Build and optimize large-scale data workflows using Spark, Hive, and Amazon EMR.
+- Ensure data quality, reliability, and performance across data platforms.
+- Write automated tests, validate data correctness, and troubleshoot production issues.
+- Integrate data pipelines with AWS services such as S3, Lambda, and Step Functions.
+- Collaborate with engineering, product, and DevOps teams to deliver robust data solutions.
+- Follow software engineering best practices including code reviews, CI/CD, and Agile development.
+
+Required Experience / Qualifications:
+- Bachelor's or Master's degree in Computer Science, Engineering, or a related field.
+- 4+ years of experience in Software Engineering, Data Engineering, or a related role.
+- Proficient in Python for data pipeline development.
+- Strong SQL skills and experience working with large-scale datasets.
+- Hands-on experience building and maintaining ETL/data processing pipelines.
+- Experience with distributed data processing technologies such as Spark, Hive, or Amazon EMR.
+- Familiarity with AWS services including S3, Lambda, Step Functions, and CloudWatch.
+- Solid understanding of data warehousing, data modeling, and data quality concepts.
+- Comfortable writing automated tests using pytest and validating data correctness.
+- Experience with Git and CI/CD practices.
+- Strong problem-solving, analytical, and communication skills.
+
+Preferred Skills:
+- Hands-on Snowflake experience, including Snowpark (Python), Stored Procedures, Stages, and Query Performance Tuning.
+- Experience migrating or validating data pipelines between data platforms.
+- Experience in Java programming.
+- Experience with orchestration tools such as Apache Airflow or AWS Step Functions.
+- Exposure to DataOps, automation, and infrastructure-as-code practices.
+- Understanding of data governance, security, and performance monitoring.
+- Experience working in Agile/Scrum environments.

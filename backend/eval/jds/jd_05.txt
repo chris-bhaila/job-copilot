@@ -1,0 +1,80 @@
+Senior AI/ML Engineer (NLP, US healthcare data)
+
+We are hiring a Senior AI/ML Engineer with deep NLP expertise to solve hard problems in US healthcare data. You will dig into large volumes of clinical text and structured data, find the patterns others miss, and decide which modeling approach fits each problem — a classical ML model, a fine-tuned transformer, or a large language model (LLM).
+
+This is a research-minded, hands-on role. You will scope problems, choose base models and parameter sizes with clear reasoning, fine-tune pre-trained models, and prove results with rigorous evaluation. You will work with data, platform and backend engineers who take your models into production.
+
+Job Description:
+As an AI/ML Engineer, you will drive the end-to-end development of advanced machine learning and NLP solutions for healthcare data. You will analyze complex datasets, select and fine-tune optimal model architectures—ranging from classical algorithms to modern LLMs—and collaborate with cross-functional engineering teams to evaluate and deploy production-ready models on AWS.
+
+Job Specification:
+
+Problem scoping and model selection
+- Translate business and clinical problems into well-defined ML tasks, with success metrics agreed up front
+- Decide where an LLM is the right tool and where a classical ML model, a smaller fine-tuned model, rules, or retrieval would work better
+- Choose model families, base checkpoints and parameter sizes based on accuracy, latency, cost, data volume and privacy constraints
+- Write short technical proposals that compare options and justify the recommendation
+
+Model development and fine-tuning
+- Fine-tune and adapt pre-trained models using full fine-tuning, parameter-efficient methods (LoRA, QLoRA, adapters), instruction tuning and preference tuning (e.g. DPO) as the problem requires
+- Build NLP solutions for tasks such as entity extraction, classification, information extraction, summarization and semantic search over long, noisy documents
+- Design prompting, retrieval-augmented generation (RAG) and hybrid pipelines when fine-tuning is not the best fit
+- Optimize models for serving through quantization, distillation and efficient batching
+
+Data analysis and research
+- Explore and analyze large datasets to surface patterns, hidden signals, data quality issues and labeling gaps
+- Design labeling strategies, training sets and evaluation sets, including weak supervision and synthetic data where useful
+- Run controlled experiments, error analysis and ablations; report findings clearly to technical and non-technical stakeholders
+
+Evaluation and production
+- Build evaluation frameworks covering accuracy, calibration, robustness, bias and hallucination
+- Work with engineering to deploy, monitor and retrain models on AWS, including drift detection
+- Keep experiments reproducible with versioned data, code and models
+
+Collaboration and engineering practices
+- Collaborate with cross-functional teams to translate business, data, and AI requirements into technical solutions
+- Write clean, maintainable, and production-ready code, with proper documentation
+- Participate in code reviews, technical discussions, and continuous improvement initiatives
+
+Required Skills and Expertise:
+
+Education
+- Bachelor's degree in Computer Science, Engineering, or a related field
+
+Experience
+- 5+ years of hands-on experience building ML or NLP models, with at least one model you took from problem definition to a measurable result
+- Proven experience fine-tuning pre-trained transformer models on domain-specific data
+- Experience choosing between model approaches and explaining the trade-offs to others
+- Experience analyzing large, messy datasets and turning findings into model or product decisions
+- A portfolio, GitHub, Kaggle profile, paper, or detailed write-up of past model work
+
+Technical Skills
+
+ML and deep learning foundations
+- Strong grasp of statistics, probability and linear algebra as applied to ML
+- Understanding of supervised, unsupervised and semi-supervised learning, and when classical models (gradient boosting, linear models) beat deep learning
+- Solid knowledge of neural network architectures: transformers (encoder, decoder, encoder-decoder), attention, embeddings, tokenization, mixture-of-experts
+
+NLP and LLMs
+- Experience with encoder and decoder only models
+- Ability to pick a base model and parameter size for a task and justify it against accuracy, context length, latency, GPU memory and cost
+- Practical knowledge of fine-tuning methods: full fine-tuning, LoRA/QLoRA, instruction tuning, preference tuning (DPO/RLHF concepts)
+- Experience with RAG, embeddings, vector databases and re-ranking
+- Understanding of LLM evaluation, hallucination control and structured output
+
+Data and analysis
+- Strong Python and SQL; pandas or Polars, NumPy, scikit-learn
+- Experience processing large datasets with tools such as Spark, Dask or DuckDB
+- Strong exploratory analysis and visualization skills to find patterns and explain them
+
+Frameworks and tooling
+- PyTorch (required); Hugging Face Transformers, PEFT, Datasets
+- Experiment tracking and model registry (MLflow, Weights & Biases or similar)
+- Inference and optimization tools such as vLLM, ONNX or bitsandbytes
+- Working knowledge of AWS ML services (SageMaker, Bedrock, EC2 GPU instances) and Docker
+
+Nice to Have:
+- Experience with US healthcare data: clinical notes, claims, ICD-10, HCC risk adjustment, or HIPAA-compliant data handling
+- Experience with multi-GPU or distributed training (DeepSpeed, FSDP)
+- Experience with document AI: OCR, layout models, or extracting text from scanned PDFs
+- Experience building agentic workflows with frameworks such as LangChain or similar frameworks

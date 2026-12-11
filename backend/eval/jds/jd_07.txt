@@ -1,0 +1,39 @@
+Backend Engineer — Niural
+
+About The Role
+You'll design and own backend services end-to-end in a serverless architecture, making informed decisions across DynamoDB and Postgres. You'll optimize performance and cost, implement event-driven systems, and lead small backend initiatives.
+
+You'll take accountability for production reliability, mentor junior engineers, and collaborate closely with product and frontend teams to deliver scalable, globally resilient systems.
+
+This role is for engineers who combine technical depth with ownership and leadership.
+
+Responsibilities
+- Design, develop, and own end-to-end backend features in a serverless environment.
+- Architect scalable and maintainable REST APIs.
+- Design and optimize data models in DynamoDB based on access patterns.
+- Design relational schemas and optimize queries in Postgres.
+- Make informed decisions between NoSQL and relational approaches.
+- Implement event-driven components where appropriate.
+- Own production deployments, monitoring, and rollback strategies.
+- Optimize performance and AWS costs at the service level.
+- Lead small backend initiatives or feature pods.
+- Participate in incident response and conduct root cause analysis.
+- Mentor junior engineers and contribute to technical reviews.
+- Proactively identify technical debt and drive improvements.
+- Collaborate closely with Product and Frontend teams to shape technical solutions aligned with user needs.
+
+Requirements
+- 3+ years of backend development experience.
+- Strong proficiency in Python.
+- Experience designing scalable APIs in distributed systems.
+- Strong hands-on experience with:
+  - AWS Lambda and API Gateway
+  - DynamoDB (schema design, indexing, performance tuning)
+  - Postgres (query optimization, indexing, transactions)
+- Experience with event-driven architecture patterns.
+- Solid understanding of system scalability, reliability, and cost optimization.
+- Experience owning services in production environments.
+- Ability to lead small teams or projects.
+- Strong sense of ownership and accountability.
+- Product mindset with the ability to balance engineering quality and delivery speed.
+- Excellent communication and cross-functional collaboration skills.

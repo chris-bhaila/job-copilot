@@ -1,3 +1,20 @@
+
+
+# Job Copilot
+
+Paste a job description and see how well a resume fits it, requirement by requirement. Each requirement is matched against retrieved resume evidence (RAG), rated strong / partial / none, and gets a drafted resume bullet grounded only in the retrieved text.
+
+**[Live demo (sample data)](https://krackenn05-job-copilot.static.hf.space)** | Stack: FastAPI, LangChain, Groq, ChromaDB, Sentence-BERT, Alpine.js, Tailwind | 11 pytest tests | Dockerfile included
+
+The hosted demo runs on sample data because the backend needs Python and an LLM key, and I'm using free services only. To run the real thing:
+
+    podman build -t job-copilot .
+    podman run --rm -p 7860:7860 --env-file .env job-copilot
+
+Then open http://localhost:7860. (`docker` works the same way.)
+
+
+
 ## Evaluation
 
 I hand-labeled 114 job requirements against my resume (strong / partial / none) across 9 real postings:

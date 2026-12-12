@@ -3,7 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Job Copilot</title>
+  <title>Job Copilot: match a resume to a job description</title>
+  <meta name="description" content="Paste a job description and see how well a resume fits it, requirement by requirement, with drafted bullets grounded only in the resume text. Includes held-out evaluation results.">
+  <meta name="theme-color" content="#2e1a3d">
+  <!-- Favicon as an inline SVG: a half-filled circle, the same shape as the "partial" icon. -->
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232e1a3d'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23ffb0cd' stroke-width='3'/%3E%3Cpath d='M16 7a9 9 0 0 0 0 18z' fill='%23ffb0cd'/%3E%3C/svg%3E">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -18,79 +22,115 @@
   <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.9/dist/cdn.min.js"></script>
 </head>
 <body>
-<div x-data="jobCopilot" class="lg:grid lg:min-h-screen lg:grid-cols-[26rem_minmax(0,1fr)]">
+<div x-data="jobCopilot" :class="{ 'demo-on': demoMode }">
 
-  <div class="panel">
-    <div class="px-4 py-8 sm:px-8 lg:sticky lg:top-0 lg:max-h-screen lg:overflow-y-auto lg:py-12">
-      <header>
-        <h1 class="title">Job Copilot</h1>
-        <p class="lede mt-3">A demo: paste a job description and see how well my resume fits it, requirement by requirement, with drafted resume bullets grounded only in my real resume text.</p>
-      </header>
-
-    <!-- Input -->
-    <form @submit.prevent="analyze" class="mt-8">
-      <fieldset class="mb-6" :disabled="status === 'loading'">
-        <legend class="field-label">Resume</legend>
-
-        <label class="choice mt-2">
-          <input type="radio" name="resume-source" value="demo" x-model="resumeSource" checked>
-          Use the demo resume (Chris's)
-        </label>
-
-        <!-- Only added to the page when UPLOAD_ENABLED is true in app.js. -->
-        <template x-if="uploadEnabled">
-          <div>
-            <label class="choice">
-              <input type="radio" name="resume-source" value="file" x-model="resumeSource">
-              Upload a PDF
-            </label>
-            <label class="choice">
-              <input type="radio" name="resume-source" value="text" x-model="resumeSource">
-              Paste resume text
-            </label>
-
-            <div x-show="resumeSource === 'file'" class="mt-2">
-              <label for="resume-file" class="sr-only">Resume PDF</label>
-              <input id="resume-file" type="file" class="file-input" accept=".pdf,application/pdf"
-                     aria-describedby="file-help privacy" @change="chooseFile">
-              <p id="file-help" class="panel-muted mt-1 text-sm">PDF only, 2 MB at most.</p>
-              <p class="field-error mt-1 text-sm" role="alert" x-text="fileError"></p>
-            </div>
-
-            <div x-show="resumeSource === 'text'" class="mt-2">
-              <label for="resume-text" class="sr-only">Resume text</label>
-              <textarea id="resume-text" x-model="resumeText" rows="5" class="textarea"
-                        aria-describedby="privacy" placeholder="Paste your resume as plain text"></textarea>
-            </div>
-
-            <p id="privacy" x-show="resumeSource !== 'demo'" class="panel-muted mt-2 text-sm">Your resume is processed in memory for this request only and is not stored.</p>
-          </div>
-        </template>
-      </fieldset>
-
-      <label for="jd" class="field-label">Job description</label>
-      <textarea id="jd" x-model="jdText" rows="8" class="textarea mt-2" aria-describedby="jd-hint"
-                placeholder="Paste the full job posting here"></textarea>
-      <p id="jd-hint" class="panel-muted mt-1 text-sm" x-text="hint"></p>
-      <div class="mt-3 flex flex-wrap gap-3">
-        <button type="submit" class="btn btn-primary" :disabled="!canAnalyze"
-                x-text="status === 'loading' ? 'Analyzing…' : 'Analyze'">Analyze</button>
-        <button type="button" class="btn" @click="loadExample" :disabled="status === 'loading'">Load example JD</button>
-      </div>
-    </form>
-
-    </div>
+  <!-- Static demo only (DEMO_MODE in app.js). -->
+  <div x-show="demoMode" x-cloak class="demo-banner" role="note">
+    <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path d="M10 9v5M10 6h.01"/></svg>
+    <span>Sample output from a real analysis format, not a live run</span>
   </div>
+
+  <div class="lg:grid lg:min-h-screen lg:grid-cols-[26rem_minmax(0,1fr)]">
+
+    <div class="panel">
+      <div class="panel-inner px-4 py-8 sm:px-8 lg:py-12">
+        <header>
+          <h1 class="title">Job Copilot</h1>
+          <p class="lede mt-3">A demo: paste a job description and see how well my resume fits it, requirement by requirement, with drafted resume bullets grounded only in my real resume text.</p>
+        </header>
+
+        <!-- Input -->
+        <form @submit.prevent="analyze" class="mt-8">
+          <fieldset class="mb-6" x-show="!demoMode" :disabled="status === 'loading'">
+            <legend class="field-label">Resume</legend>
+
+            <label class="choice mt-2">
+              <input type="radio" name="resume-source" value="demo" x-model="resumeSource" checked>
+              Use the demo resume (Chris's)
+            </label>
+
+            <!-- Only added to the page when UPLOAD_ENABLED is true in app.js. -->
+            <template x-if="uploadEnabled">
+              <div>
+                <label class="choice">
+                  <input type="radio" name="resume-source" value="file" x-model="resumeSource">
+                  Upload a PDF
+                </label>
+                <label class="choice">
+                  <input type="radio" name="resume-source" value="text" x-model="resumeSource">
+                  Paste resume text
+                </label>
+
+                <div x-show="resumeSource === 'file'" class="mt-2">
+                  <label for="resume-file" class="sr-only">Resume PDF</label>
+                  <input id="resume-file" type="file" class="file-input" accept=".pdf,application/pdf"
+                         aria-describedby="file-help privacy" @change="chooseFile">
+                  <p id="file-help" class="panel-muted mt-1 text-sm">PDF only, 2 MB at most.</p>
+                  <p class="field-error mt-1 text-sm" role="alert" x-text="fileError"></p>
+                </div>
+
+                <div x-show="resumeSource === 'text'" class="mt-2">
+                  <label for="resume-text" class="sr-only">Resume text</label>
+                  <textarea id="resume-text" x-model="resumeText" rows="5" class="textarea"
+                            aria-describedby="privacy" placeholder="Paste your resume as plain text"></textarea>
+                </div>
+
+                <p id="privacy" x-show="resumeSource !== 'demo'" class="panel-muted mt-2 text-sm">Your resume is processed in memory for this request only and is not stored.</p>
+              </div>
+            </template>
+          </fieldset>
+
+          <!-- Static demo: show the sample job description instead of an editable box. -->
+          <template x-if="demoMode">
+            <div>
+              <p id="sample-label" class="field-label">Sample job description</p>
+              <div class="jd-sample mt-2" tabindex="0" role="region" aria-labelledby="sample-label" x-text="jdText"></div>
+            </div>
+          </template>
+          <template x-if="!demoMode">
+            <div>
+              <label for="jd" class="field-label">Job description</label>
+              <textarea id="jd" x-model="jdText" rows="8" class="textarea mt-2" aria-describedby="jd-hint"
+                        placeholder="Paste the full job posting here"></textarea>
+              <p id="jd-hint" class="panel-muted mt-1 text-sm" x-text="hint"></p>
+            </div>
+          </template>
+
+          <div class="mt-3 flex flex-wrap gap-3">
+            <!-- The wrapper carries the tooltip: browsers do not show one on a disabled button. -->
+            <span :title="demoMode ? demoTooltip : null">
+              <button type="submit" class="btn btn-primary" :disabled="!canAnalyze" aria-describedby="demo-note"
+                      x-text="status === 'loading' ? 'Analyzing…' : 'Analyze'">Analyze</button>
+            </span>
+            <button type="button" class="btn" x-show="!demoMode" @click="loadExample" :disabled="status === 'loading'">Load example JD</button>
+          </div>
+          <p id="demo-note" x-show="demoMode" class="panel-muted mt-2 text-sm" x-text="demoTooltip"></p>
+        </form>
+
+        <!-- Static demo only: links and how to run the real thing. -->
+        <section x-show="demoMode" x-cloak class="run-block" aria-labelledby="run-heading">
+          <h2 id="run-heading" class="subhead">Run it yourself</h2>
+          <p class="panel-muted mt-1 text-sm">Needs Podman and a <code>.env</code> file containing your <code>GROQ_API_KEY</code>. Then open <code>http://localhost:7860</code>.</p>
+
+          <p class="mt-3 text-sm">1. Build the image</p>
+          <p class="code" data-copy="cmd-build" x-text="buildCommand"></p>
+          <button type="button" class="btn btn-small mt-2" @click="copyText('cmd-build', buildCommand)"
+                  aria-label="Copy the build command" x-text="copiedId === 'cmd-build' ? 'Copied' : 'Copy'"></button>
+
+          <p class="mt-4 text-sm">2. Run it</p>
+          <p class="code" data-copy="cmd-run" x-text="runCommand"></p>
+          <button type="button" class="btn btn-small mt-2" @click="copyText('cmd-run', runCommand)"
+                  aria-label="Copy the run command" x-text="copiedId === 'cmd-run' ? 'Copied' : 'Copy'"></button>
+
+          <p class="mt-5"><a class="link" :href="githubUrl" target="_blank" rel="noopener">View the source on GitHub<span class="sr-only"> (opens in a new tab)</span></a></p>
+        </section>
+      </div>
+    </div>
 
     <!-- Output -->
     <main x-ref="output" tabindex="-1" aria-label="Analysis" class="output min-w-0 px-4 py-8 sm:px-8 lg:py-12">
 
       <p class="sr-only" role="status" x-text="announcement"></p>
-
-      <div x-show="status === 'empty'" class="notice">
-        <h2 class="subhead">No report yet</h2>
-        <p class="muted mt-1">Paste a job description and select Analyze, or load the example to try it. You will get a fit score, the evidence behind each requirement, and draft bullets you can copy.</p>
-      </div>
 
       <div x-show="status === 'loading'" x-cloak>
         <div class="flex items-center gap-3">
@@ -107,7 +147,7 @@
       <div x-show="status === 'error'" x-cloak class="notice notice-error" role="alert">
         <h2 class="subhead">The analysis did not finish</h2>
         <p class="mt-1" x-text="errorMessage"></p>
-        <button type="button" class="btn mt-4" @click="analyze" :disabled="!canAnalyze">Try again</button>
+        <button type="button" class="btn mt-4" @click="retry" :disabled="!demoMode && !canAnalyze">Try again</button>
       </div>
 
       <template x-if="status === 'results'">
@@ -131,6 +171,8 @@
               </ul>
             </div>
 
+            <p class="takeaway" x-text="mustHaveSummary"></p>
+
             <!-- One block per requirement. Must-haves are twice as wide (same weights
                  as the backend score), so the filled area equals the score. -->
             <nav class="coverage mt-4" aria-label="Score by requirement">
@@ -143,6 +185,25 @@
               </template>
             </nav>
             <p class="muted mt-2 text-sm">Each block is one requirement. Wider blocks are must-haves, which count double.</p>
+
+            <div class="mt-5 border-t pt-4" style="border-color: var(--line)">
+              <h3 class="subhead">Biggest gaps</h3>
+              <p class="muted mt-1" x-show="gaps.length === 0">None. Every requirement is a strong match.</p>
+              <ul class="gap-list mt-2">
+                <template x-for="match in gaps" :key="match.id">
+                  <li>
+                    <a class="gap" :href="'#' + match.id" @click="openRow(match.id)">
+                      <span class="badge badge-fixed" :data-level="match.match_level">
+                        <span class="icon" aria-hidden="true" x-html="levels[match.match_level].icon"></span>
+                        <span x-text="levels[match.match_level].label"></span>
+                      </span>
+                      <span class="gap-text line-clamp-2" x-text="match.requirement"></span>
+                      <span class="gap-tag" x-text="match.category === 'must_have' ? 'Must have' : 'Nice to have'"></span>
+                    </a>
+                  </li>
+                </template>
+              </ul>
+            </div>
           </div>
 
           <p class="caveat mt-4">The score is a conservative estimate. The tool prefers missing a partial match to claiming a skill that isn't on the resume. Review every bullet before using it.</p>
@@ -179,8 +240,8 @@
                         <p x-text="match.reasoning"></p>
                         <template x-if="match.drafted_bullet && match.match_level !== 'none'">
                           <div class="bullet mt-3">
-                            <p class="bullet-text" x-text="match.drafted_bullet"></p>
-                            <button type="button" class="btn btn-small" @click="copy(match)"
+                            <p class="bullet-text" :data-copy="match.id" x-text="match.drafted_bullet"></p>
+                            <button type="button" class="btn btn-small" @click="copyText(match.id, match.drafted_bullet)"
                                     :aria-label="`Copy drafted bullet for: ${match.requirement}`"
                                     x-text="copiedId === match.id ? 'Copied' : 'Copy'"></button>
                           </div>
@@ -194,7 +255,64 @@
           </template>
         </div>
       </template>
+
+      <!-- Landing content: shown before the first analysis, and under the sample in the static demo. -->
+      <div class="about" x-show="status === 'empty' || demoMode" x-cloak>
+
+        <section aria-labelledby="how-heading">
+          <h2 id="how-heading" class="role">How it works</h2>
+          <ol class="steps">
+            <li>
+              <h3>Paste a job description</h3>
+              <p class="muted mt-1">The tool pulls out each requirement and marks it as a must have or a nice to have.</p>
+            </li>
+            <li>
+              <h3>Each requirement is matched against resume evidence</h3>
+              <p class="muted mt-1">Only the closest resume entries are shown to the model for that one requirement.</p>
+            </li>
+            <li>
+              <h3>You get strong, partial or none, plus a drafted bullet</h3>
+              <p class="muted mt-1">Bullets are written from resume text only. A requirement with no evidence gets no bullet.</p>
+            </li>
+          </ol>
+        </section>
+
+        <section class="mt-12" aria-labelledby="eval-heading">
+          <h2 id="eval-heading" class="role">Evaluated, not just built</h2>
+          <p class="muted mt-2">Measured on a held-out test set that I labeled by hand. It was kept apart while I tuned the tool.</p>
+
+          <dl class="scorecard">
+            <div>
+              <dt>Requirements tested</dt>
+              <dd class="stat">55</dd>
+              <dd class="gloss">Taken from 5 real job postings.</dd>
+            </div>
+            <div>
+              <dt>Exact-level accuracy</dt>
+              <dd class="stat">81%</dd>
+              <dd class="gloss">How often strong, partial or none matched my own label.</dd>
+            </div>
+            <div>
+              <dt>False-claim rate</dt>
+              <dd class="stat">1.3%</dd>
+              <dd class="gloss">It almost never claims a skill the resume lacks (1 of 76).</dd>
+            </div>
+            <div>
+              <dt>Retrieval hit rate</dt>
+              <dd class="stat">29/29</dd>
+              <dd class="gloss">A correct resume entry was in the top 3 results for every requirement that has evidence.</dd>
+            </div>
+          </dl>
+
+          <p class="limit">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3l8 14H2z"/><path d="M10 8v4M10 14.5h.01"/></svg>
+            <span><strong>Known limitation:</strong> it is conservative, so the fit score is a lower bound, and “partial” matches are unreliable.</span>
+          </p>
+          <p class="muted mt-3 text-sm">Hybrid retrieval, 3 runs. Measured on Chris's resume only.</p>
+        </section>
+      </div>
     </main>
+  </div>
 </div>
 </body>
 </html>

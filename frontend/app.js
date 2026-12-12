@@ -1,3 +1,10 @@
+// Static demo: always shows mock.json, never calls the API, and switches Analyze off.
+const DEMO_MODE = false;
+const GITHUB_URL = 'https://github.com/chris-bhaila/job-copilot'; // replace with the real repository
+const DEMO_TOOLTIP = 'Analyze is off in this static demo. Run the project yourself to analyze your own job descriptions.';
+const BUILD_COMMAND = 'podman build -t job-copilot .';
+const RUN_COMMAND = 'podman run --rm -p 7860:7860 --env-file .env job-copilot';
+
 // Set to true once the backend has POST /api/analyze-upload.
 const UPLOAD_ENABLED = false;
 
@@ -20,7 +27,7 @@ Requirements:
 - Experience building REST APIs (FastAPI or Django)
 - Good knowledge of PostgreSQL or MySQL, including query optimisation
 - Hands-on machine learning with scikit-learn or PyTorch
-- Experience deploying and monitoring models in production
+- Experience deploying and monitoring machine learning models in production, including versioning, automated retraining, drift detection and on-call ownership of model performance across several customer-facing services
 
 Nice to have:
 - Semantic search or text embeddings
@@ -58,6 +65,7 @@ function sendRequest({ jdText, source, file, resumeText }) {
 
 // In mock mode both paths return the same sample report.
 async function requestAnalysis(input) {
+  if (DEMO_MODE) return fetch('/mock.json'); // static demo: no delay, no API call
   if (!mockMode) return sendRequest(input);
   await new Promise((resolve) => setTimeout(resolve, MOCK_DELAY_MS));
   const error = MOCK_ERRORS[mockMode];
@@ -79,6 +87,15 @@ async function messageForError(response) {
   return `The request failed (error ${status}). Reload the page and try again.`;
 }
 
+// Score formula, the same weights as the backend: must-haves count double.
+const CATEGORY_WEIGHT = { must_have: 2, nice_to_have: 1 };
+const LEVEL_SCORE = { strong: 1, partial: 0.5, none: 0 };
+
+// How many score points a requirement costs. Bigger means a bigger gap.
+function pointsLost(match) {
+  return CATEGORY_WEIGHT[match.category] * (1 - LEVEL_SCORE[match.match_level]);
+}
+
 // A small circle icon: filled, half filled or empty.
 function icon(shapes) {
   return `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2">${shapes}</svg>`;
@@ -86,7 +103,12 @@ function icon(shapes) {
 
 document.addEventListener('alpine:init', () => {
   Alpine.data('jobCopilot', () => ({
-    jdText: '',
+    demoMode: DEMO_MODE,
+    demoTooltip: DEMO_TOOLTIP,
+    githubUrl: GITHUB_URL,
+    buildCommand: BUILD_COMMAND,
+    runCommand: RUN_COMMAND,
+    jdText: DEMO_MODE ? EXAMPLE_JD : '',
     uploadEnabled: UPLOAD_ENABLED,
     resumeSource: 'demo', // 'demo' | 'file' | 'text'
     resumeFile: null,
@@ -105,6 +127,34 @@ document.addEventListener('alpine:init', () => {
       none: { label: 'None', icon: icon('<circle cx="8" cy="8" r="6"/>') },
     },
 
+    // In the static demo the sample report is shown straight away.
+    init() {
+      if (DEMO_MODE) this.showSample();
+    },
+
+    async showSample() {
+      this.status = 'loading';
+      try {
+        const response = await requestAnalysis({});
+        if (!response.ok) throw new Error(`mock.json returned ${response.status}`);
+        this.setReport(await response.json());
+      } catch (error) {
+        console.error(error);
+        this.fail('The sample report could not be loaded. Reload the page and try again.');
+      }
+    },
+
+    setReport(report) {
+      report.matches.forEach((match, index) => (match.id = `match-${index}`));
+      this.report = report;
+      this.status = 'results';
+    },
+
+    retry() {
+      if (DEMO_MODE) this.showSample();
+      else this.analyze();
+    },
+
     get resumeReady() {
       if (this.resumeSource === 'file') return this.resumeFile !== null;
       if (this.resumeSource === 'text') return this.resumeText.trim() !== '';
@@ -112,7 +162,7 @@ document.addEventListener('alpine:init', () => {
     },
 
     get canAnalyze() {
-      return this.status !== 'loading' && this.jdText.trim().length >= MIN_CHARS && this.resumeReady;
+      return !DEMO_MODE && this.status !== 'loading' && this.jdText.trim().length >= MIN_CHARS && this.resumeReady;
     },
 
     get hint() {
@@ -143,7 +193,26 @@ document.addEventListener('alpine:init', () => {
       return '';
     },
 
-    // Must-haves first; the API's order is kept within each category.
+    // One sentence that gives the takeaway on the must-haves.
+    get mustHaveSummary() {
+      const must = this.report.matches.filter((match) => match.category === 'must_have');
+      if (must.length === 0) return 'No must-have requirements were found in this posting.';
+      const strong = must.filter((match) => match.match_level === 'strong').length;
+      const partial = must.filter((match) => match.match_level === 'partial').length;
+      const noun = must.length === 1 ? 'must-have' : 'must-haves';
+      const partialText = partial > 0 ? `, ${partial} partially` : '';
+      return `${strong} of ${must.length} ${noun} strongly matched${partialText}.`;
+    },
+
+    // The three requirements that cost the most score points. Must-haves win ties.
+    get gaps() {
+      return this.report.matches
+        .filter((match) => pointsLost(match) > 0)
+        .sort((a, b) => pointsLost(b) - pointsLost(a) || (a.category === b.category ? 0 : a.category === 'must_have' ? -1 : 1))
+        .slice(0, 3);
+    },
+
+    // Must-haves first. Inside each group the biggest gaps come first (sort keeps the API's order on ties).
     get sortedMatches() {
       return this.groups.flatMap((group) => group.matches);
     },
@@ -154,7 +223,9 @@ document.addEventListener('alpine:init', () => {
         .map(([category, heading]) => ({
           category,
           heading,
-          matches: this.report.matches.filter((match) => match.category === category),
+          matches: this.report.matches
+            .filter((match) => match.category === category)
+            .sort((a, b) => pointsLost(b) - pointsLost(a)),
         }))
         .filter((group) => group.matches.length > 0);
     },
@@ -203,10 +274,7 @@ document.addEventListener('alpine:init', () => {
           this.fail(await messageForError(response));
           return;
         }
-        const report = await response.json();
-        report.matches.forEach((match, index) => (match.id = `match-${index}`));
-        this.report = report;
-        this.status = 'results';
+        this.setReport(await response.json());
         this.showOutput();
       } catch (error) {
         console.error(error);
@@ -228,15 +296,15 @@ document.addEventListener('alpine:init', () => {
       });
     },
 
-    async copy(match) {
+    // Copies text and shows "Copied" on the button with this id.
+    // If the clipboard is blocked, select the text so it can be copied by hand.
+    async copyText(id, text) {
       try {
-        await navigator.clipboard.writeText(match.drafted_bullet);
-        this.copiedId = match.id;
+        await navigator.clipboard.writeText(text);
+        this.copiedId = id;
         setTimeout(() => (this.copiedId = null), 2000);
       } catch (error) {
-        window.getSelection().selectAllChildren(
-          document.querySelector(`#${match.id} .bullet-text`),
-        );
+        window.getSelection().selectAllChildren(document.querySelector(`[data-copy="${id}"]`));
       }
     },
   }));

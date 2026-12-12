@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Job Copilot</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Figtree:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400&display=swap">
+
+  <!-- Tailwind handles layout and spacing; styles.css holds colours and components. -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="styles.css">
+
+  <!-- app.js must come before Alpine so its component is registered in time. -->
+  <script defer src="app.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.9/dist/cdn.min.js"></script>
+</head>
+<body>
+<div x-data="jobCopilot" class="lg:grid lg:min-h-screen lg:grid-cols-[26rem_minmax(0,1fr)]">
+
+  <div class="panel">
+    <div class="px-4 py-8 sm:px-8 lg:sticky lg:top-0 lg:max-h-screen lg:overflow-y-auto lg:py-12">
+      <header>
+        <h1 class="title">Job Copilot</h1>
+        <p class="lede mt-3">A demo: paste a job description and see how well my resume fits it, requirement by requirement, with drafted resume bullets grounded only in my real resume text.</p>
+      </header>
+
+    <!-- Input -->
+    <form @submit.prevent="analyze" class="mt-8">
+      <fieldset class="mb-6" :disabled="status === 'loading'">
+        <legend class="field-label">Resume</legend>
+
+        <label class="choice mt-2">
+          <input type="radio" name="resume-source" value="demo" x-model="resumeSource" checked>
+          Use the demo resume (Chris's)
+        </label>
+
+        <!-- Only added to the page when UPLOAD_ENABLED is true in app.js. -->
+        <template x-if="uploadEnabled">
+          <div>
+            <label class="choice">
+              <input type="radio" name="resume-source" value="file" x-model="resumeSource">
+              Upload a PDF
+            </label>
+            <label class="choice">
+              <input type="radio" name="resume-source" value="text" x-model="resumeSource">
+              Paste resume text
+            </label>
+
+            <div x-show="resumeSource === 'file'" class="mt-2">
+              <label for="resume-file" class="sr-only">Resume PDF</label>
+              <input id="resume-file" type="file" class="file-input" accept=".pdf,application/pdf"
+                     aria-describedby="file-help privacy" @change="chooseFile">
+              <p id="file-help" class="panel-muted mt-1 text-sm">PDF only, 2 MB at most.</p>
+              <p class="field-error mt-1 text-sm" role="alert" x-text="fileError"></p>
+            </div>
+
+            <div x-show="resumeSource === 'text'" class="mt-2">
+              <label for="resume-text" class="sr-only">Resume text</label>
+              <textarea id="resume-text" x-model="resumeText" rows="5" class="textarea"
+                        aria-describedby="privacy" placeholder="Paste your resume as plain text"></textarea>
+            </div>
+
+            <p id="privacy" x-show="resumeSource !== 'demo'" class="panel-muted mt-2 text-sm">Your resume is processed in memory for this request only and is not stored.</p>
+          </div>
+        </template>
+      </fieldset>
+
+      <label for="jd" class="field-label">Job description</label>
+      <textarea id="jd" x-model="jdText" rows="8" class="textarea mt-2" aria-describedby="jd-hint"
+                placeholder="Paste the full job posting here"></textarea>
+      <p id="jd-hint" class="panel-muted mt-1 text-sm" x-text="hint"></p>
+      <div class="mt-3 flex flex-wrap gap-3">
+        <button type="submit" class="btn btn-primary" :disabled="!canAnalyze"
+                x-text="status === 'loading' ? 'Analyzing…' : 'Analyze'">Analyze</button>
+        <button type="button" class="btn" @click="loadExample" :disabled="status === 'loading'">Load example JD</button>
+      </div>
+    </form>
+
+    </div>
+  </div>
+
+    <!-- Output -->
+    <main x-ref="output" tabindex="-1" aria-label="Analysis" class="output min-w-0 px-4 py-8 sm:px-8 lg:py-12">
+
+      <p class="sr-only" role="status" x-text="announcement"></p>
+
+      <div x-show="status === 'empty'" class="notice">
+        <h2 class="subhead">No report yet</h2>
+        <p class="muted mt-1">Paste a job description and select Analyze, or load the example to try it. You will get a fit score, the evidence behind each requirement, and draft bullets you can copy.</p>
+      </div>
+
+      <div x-show="status === 'loading'" x-cloak>
+        <div class="flex items-center gap-3">
+          <span class="spinner" aria-hidden="true"></span>
+          <p>Reading the job description and checking each requirement. This takes 10 to 30 seconds.</p>
+        </div>
+        <div class="mt-6 space-y-3" aria-hidden="true">
+          <div class="skeleton h-32"></div>
+          <div class="skeleton h-20"></div>
+          <div class="skeleton h-20"></div>
+        </div>
+      </div>
+
+      <div x-show="status === 'error'" x-cloak class="notice notice-error" role="alert">
+        <h2 class="subhead">The analysis did not finish</h2>
+        <p class="mt-1" x-text="errorMessage"></p>
+        <button type="button" class="btn mt-4" @click="analyze" :disabled="!canAnalyze">Try again</button>
+      </div>
+
+      <template x-if="status === 'results'">
+        <div>
+          <h2 class="role" x-text="report.role_title"></h2>
+          <p class="muted mt-1">Seniority: <span class="capitalize" x-text="report.seniority_level"></span></p>
+
+          <div class="summary mt-5">
+            <div class="flex flex-wrap items-end justify-between gap-4">
+              <p class="flex items-baseline gap-3">
+                <span class="score" x-text="Math.round(report.overall_fit_score)"></span>
+                <span class="muted">out of 100, estimated fit</span>
+              </p>
+              <ul class="flex flex-wrap gap-2">
+                <template x-for="(level, key) in levels" :key="key">
+                  <li class="badge" :data-level="key">
+                    <span class="icon" aria-hidden="true" x-html="level.icon"></span>
+                    <span x-text="`${count(key)} ${level.label.toLowerCase()}`"></span>
+                  </li>
+                </template>
+              </ul>
+            </div>
+
+            <!-- One block per requirement. Must-haves are twice as wide (same weights
+                 as the backend score), so the filled area equals the score. -->
+            <nav class="coverage mt-4" aria-label="Score by requirement">
+              <template x-for="match in sortedMatches" :key="match.id">
+                <a class="block-link" :href="'#' + match.id" :data-level="match.match_level"
+                   @click="openRow(match.id)"
+                   :style="`flex-grow: ${match.category === 'must_have' ? 2 : 1}`"
+                   :title="match.requirement"
+                   :aria-label="`${levels[match.match_level].label}: ${match.requirement}`"></a>
+              </template>
+            </nav>
+            <p class="muted mt-2 text-sm">Each block is one requirement. Wider blocks are must-haves, which count double.</p>
+          </div>
+
+          <p class="caveat mt-4">The score is a conservative estimate. The tool prefers missing a partial match to claiming a skill that isn't on the resume. Review every bullet before using it.</p>
+
+          <div class="mt-8 flex justify-end">
+            <button type="button" class="btn btn-small" @click="toggleAll"
+                    x-text="allOpen ? 'Collapse all' : 'Expand all'"></button>
+          </div>
+
+          <template x-for="group in groups" :key="group.category">
+            <div class="mt-4">
+              <h3 class="subhead" x-text="group.heading"></h3>
+              <ul class="ledger mt-3">
+                <template x-for="match in group.matches" :key="match.id">
+                  <li>
+                    <!-- details/summary gives keyboard-friendly expand and collapse for free. -->
+                    <details :id="match.id" class="row" :data-level="match.match_level" @toggle="trackOpen">
+                      <summary>
+                        <span class="badge badge-fixed">
+                          <span class="icon" aria-hidden="true" x-html="levels[match.match_level].icon"></span>
+                          <span x-text="levels[match.match_level].label"></span>
+                        </span>
+                        <span class="min-w-0">
+                          <span class="requirement" x-text="match.requirement"></span>
+                          <span class="meta">
+                            <span class="tag" x-text="match.category === 'must_have' ? 'Must have' : 'Nice to have'"></span>
+                            <span x-show="match.matched_evidence">Evidence: <span x-text="match.matched_evidence"></span></span>
+                          </span>
+                        </span>
+                        <svg class="chevron" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8l5 5 5-5"/></svg>
+                      </summary>
+
+                      <div class="row-body">
+                        <p x-text="match.reasoning"></p>
+                        <template x-if="match.drafted_bullet && match.match_level !== 'none'">
+                          <div class="bullet mt-3">
+                            <p class="bullet-text" x-text="match.drafted_bullet"></p>
+                            <button type="button" class="btn btn-small" @click="copy(match)"
+                                    :aria-label="`Copy drafted bullet for: ${match.requirement}`"
+                                    x-text="copiedId === match.id ? 'Copied' : 'Copy'"></button>
+                          </div>
+                        </template>
+                      </div>
+                    </details>
+                  </li>
+                </template>
+              </ul>
+            </div>
+          </template>
+        </div>
+      </template>
+    </main>
+</div>
+</body>
+</html>

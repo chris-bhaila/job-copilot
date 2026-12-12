@@ -1,0 +1,79 @@
+{
+  "role_title": "Junior Backend / Data Science Engineer",
+  "seniority_level": "entry",
+  "overall_fit_score": 71.4,
+  "matches": [
+    {
+      "requirement": "Strong Python for backend services and data processing",
+      "category": "must_have",
+      "match_level": "strong",
+      "matched_evidence": "IntegrityCheck – Plagiarism Detection Platform",
+      "drafted_bullet": "Built a Python FastAPI microservice that scores document similarity for a Laravel plagiarism detection platform.",
+      "reasoning": "The project uses Python for a backend scoring service."
+    },
+    {
+      "requirement": "Semantic search or text embeddings",
+      "category": "nice_to_have",
+      "match_level": "strong",
+      "matched_evidence": "AI-powered Recommendation System (MotoVault)",
+      "drafted_bullet": "Built a semantic retrieval engine using Sentence-BERT embeddings and cosine similarity to power product recommendations.",
+      "reasoning": "The resume describes building embedding-based retrieval directly."
+    },
+    {
+      "requirement": "Experience building REST APIs (FastAPI or Django)",
+      "category": "must_have",
+      "match_level": "strong",
+      "matched_evidence": "IntegrityCheck – Plagiarism Detection Platform",
+      "drafted_bullet": "Designed a role-based Laravel platform backed by a FastAPI scoring microservice and a queued job pipeline.",
+      "reasoning": "A FastAPI microservice that serves another application is direct API experience."
+    },
+    {
+      "requirement": "Good knowledge of PostgreSQL or MySQL, including query optimisation",
+      "category": "must_have",
+      "match_level": "partial",
+      "matched_evidence": "Product Web Scraper & Data Pipeline",
+      "drafted_bullet": "Designed a MySQL storage pipeline for product data cleaned and transformed with Pandas.",
+      "reasoning": "MySQL use is shown, but nothing mentions query optimisation."
+    },
+    {
+      "requirement": "Hands-on machine learning with scikit-learn or PyTorch",
+      "category": "must_have",
+      "match_level": "strong",
+      "matched_evidence": "Image Classification with CNNs",
+      "drafted_bullet": "Implemented and compared LeNet, ResNet and AlexNet from scratch on MNIST, and applied transfer learning with VGG16 and EfficientNetB0.",
+      "reasoning": "The project is hands-on model building with PyTorch in its stack."
+    },
+    {
+      "requirement": "Experience deploying and monitoring machine learning models in production, including versioning, automated retraining, drift detection and on-call ownership of model performance across several customer-facing services",
+      "category": "must_have",
+      "match_level": "partial",
+      "matched_evidence": "Traffic Hotspot Detection System",
+      "drafted_bullet": "Deployed a full-stack Django application with PostgreSQL on Render, serving accident hotspot analysis.",
+      "reasoning": "Deployment is shown. There is no evidence of monitoring, versioning, retraining or drift detection."
+    },
+    {
+      "requirement": "Role-based access control and clean application architecture",
+      "category": "nice_to_have",
+      "match_level": "strong",
+      "matched_evidence": "DwellCasa – Hotel Management System",
+      "drafted_bullet": "Designed a multi-location hotel platform using the repository pattern, with role-based access control scoped per property.",
+      "reasoning": "Both access control and the repository pattern are stated explicitly."
+    },
+    {
+      "requirement": "Docker and Kubernetes",
+      "category": "nice_to_have",
+      "match_level": "none",
+      "matched_evidence": null,
+      "drafted_bullet": null,
+      "reasoning": "The retrieved resume entries do not mention containers or orchestration."
+    },
+    {
+      "requirement": "Apache Spark or Airflow",
+      "category": "nice_to_have",
+      "match_level": "none",
+      "matched_evidence": null,
+      "drafted_bullet": null,
+      "reasoning": "The retrieved resume entries do not mention either tool."
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+.git
+.env
+**/.env
+**/venv
+**/venv_old
+**/__pycache__
+**/*.pyc
+backend/data/chroma
+backend/eval/results

@@ -1,6 +1,6 @@
 // Static demo: always shows mock.json, never calls the API, and switches Analyze off.
 const DEMO_MODE = false;
-const GITHUB_URL = 'https://github.com/chris-bhaila/job-copilot'; // replace with the real repository
+const GITHUB_URL = 'https://github.com/chris-bhaila/job-copilot'; // linked from the static demo's "Run it yourself" block
 const DEMO_TOOLTIP = 'Analyze is off in this static demo. Run the project yourself to analyze your own job descriptions.';
 const BUILD_COMMAND = 'podman build -t job-copilot .';
 const RUN_COMMAND = 'podman run --rm -p 7860:7860 --env-file .env job-copilot';
@@ -16,24 +16,54 @@ const SCANNED_PDF = 'No text could be read from that PDF. This looks like a scan
 const MIN_CHARS = 20; // matches the backend's min_length on jd_text
 const MOCK_DELAY_MS = 1500;
 
+const LOADING_TEXT = 'Usually under a minute. On the free tier it can take several minutes if a rate limit kicks in.';
 const BUSY_MESSAGE = 'The service is busy. Try again in a few minutes.';
 
-const EXAMPLE_JD = `Junior Backend / Data Science Engineer
+const EXAMPLE_JD = `We are looking for a skilled Data Engineer / AI-ML Engineer with hands-on experience in data processing, machine learning, and AI-driven solutions. The ideal candidate should be comfortable working with large datasets, developing ETL/ELT pipelines, building machine learning models, and implementing AI-powered applications using Large Language Models (LLMs).
 
-We are looking for an engineer to build the services behind our search and analytics products.
+Key Responsibilities
 
-Requirements:
-- Strong Python for backend services and data processing
-- Experience building REST APIs (FastAPI or Django)
-- Good knowledge of PostgreSQL or MySQL, including query optimisation
-- Hands-on machine learning with scikit-learn or PyTorch
-- Experience deploying and monitoring machine learning models in production, including versioning, automated retraining, drift detection and on-call ownership of model performance across several customer-facing services
+    Design, develop, and maintain ETL/ELT data pipelines using Python and PySpark.
+    Perform data cleaning, preprocessing, exploratory data analysis (EDA), and reporting.
+    Develop and implement machine learning models for prediction, classification, clustering, and forecasting.
+    Work on NLP applications, including sentiment analysis and chatbot development.
+    Develop Generative AI applications using LLMs, RAG architectures, embeddings, and vector databases.
+    Build and optimize data integration workflows to ensure data quality, consistency, and reliability.
+    Work with databases and data warehousing solutions to manage and process structured data.
+    Evaluate, optimize, and deploy machine learning models and AI-based solutions.
+    Collaborate with technical teams to develop scalable, data-driven applications.
 
-Nice to have:
-- Semantic search or text embeddings
-- Role-based access control and clean application architecture
-- Docker and Kubernetes
-- Apache Spark or Airflow`;
+Required Technical Skills
+
+    Programming: Python, SQL, C/C++.
+    Data Engineering: PySpark, ETL/ELT Pipelines, JDBC, Data Warehousing.
+    Machine Learning: Scikit-learn, TensorFlow, PyTorch, MLflow.
+    Generative AI: LLMs, RAG, Embeddings, FAISS, Pinecone, ChromaDB.
+    NLP: NLTK, spaCy, Gensim, BERT.
+    Data Analysis: Pandas, NumPy, Matplotlib, Seaborn.
+    Databases: MySQL, ClickHouse.
+
+Qualifications
+
+    Bachelor's degree in Computer Engineering, Computer Science, or a related field.
+    Practical experience in Data Engineering, Machine Learning, or AI development.
+    Understanding of data pipelines, machine learning algorithms, and AI architectures.
+    Ability to develop practical solutions to real-world data and AI problems.
+
+Preferred Experience
+
+    Experience developing RAG-based document question-answering systems.
+    Experience building NLP-based chatbots and AI-powered applications.
+    Knowledge of model evaluation, pipeline optimization, and data validation.
+    Experience working with cloud-based data infrastructure and model deployment.
+
+Additional Advantage
+
+    Experience working on end-to-end AI/ML projects.
+    Ability to communicate technical concepts and collaborate with cross-functional teams.
+
+
+`;
 
 // ?mock=1 uses mock.json and no parameter calls the API.
 // The error values below fake a failed response, so each message can be checked.
@@ -119,6 +149,7 @@ document.addEventListener('alpine:init', () => {
     errorMessage: '',
     copiedId: null,
     openIds: [], // which requirement rows are expanded
+    showUnmatched: false, // the "none" rows stay out of the page until asked for
 
     // Each level has a word and an icon shape, so colour is never the only signal.
     levels: {
@@ -129,7 +160,11 @@ document.addEventListener('alpine:init', () => {
 
     // In the static demo the sample report is shown straight away.
     init() {
-      if (DEMO_MODE) this.showSample();
+      if (!DEMO_MODE) return;
+      this.showSample();
+      // The banner can wrap onto two lines, so measure it for the sticky left panel.
+      const banner = this.$refs.banner;
+      new ResizeObserver(() => this.$root.style.setProperty('--banner-h', `${banner.offsetHeight}px`)).observe(banner);
     },
 
     async showSample() {
@@ -147,6 +182,7 @@ document.addEventListener('alpine:init', () => {
     setReport(report) {
       report.matches.forEach((match, index) => (match.id = `match-${index}`));
       this.report = report;
+      this.showUnmatched = false;
       this.status = 'results';
     },
 
@@ -188,7 +224,7 @@ document.addEventListener('alpine:init', () => {
     },
 
     get announcement() {
-      if (this.status === 'loading') return 'Analyzing. This takes 10 to 30 seconds.';
+      if (this.status === 'loading') return `Analyzing. ${LOADING_TEXT}`;
       if (this.status === 'results') return `Report ready. Estimated fit ${Math.round(this.report.overall_fit_score)} out of 100.`;
       return '';
     },
@@ -212,20 +248,29 @@ document.addEventListener('alpine:init', () => {
         .slice(0, 3);
     },
 
-    // Must-haves first. Inside each group the biggest gaps come first (sort keeps the API's order on ties).
+    // Every match: must-haves first, and inside each group the biggest gaps first.
+    // (Array.sort keeps the API's order when two gaps are equal.)
     get sortedMatches() {
-      return this.groups.flatMap((group) => group.matches);
+      return ['must_have', 'nice_to_have'].flatMap((category) =>
+        this.report.matches
+          .filter((match) => match.category === category)
+          .sort((a, b) => pointsLost(b) - pointsLost(a)),
+      );
     },
 
+    get unmatched() {
+      return this.sortedMatches.filter((match) => match.match_level === 'none');
+    },
+
+    // The rows on the page. "None" rows only appear once the toggle is on.
     get groups() {
       const headings = { must_have: 'Must-have requirements', nice_to_have: 'Nice-to-have requirements' };
+      const visible = this.sortedMatches.filter((match) => match.match_level !== 'none' || this.showUnmatched);
       return Object.entries(headings)
         .map(([category, heading]) => ({
           category,
           heading,
-          matches: this.report.matches
-            .filter((match) => match.category === category)
-            .sort((a, b) => pointsLost(b) - pointsLost(a)),
+          matches: visible.filter((match) => match.category === category),
         }))
         .filter((group) => group.matches.length > 0);
     },
@@ -235,7 +280,7 @@ document.addEventListener('alpine:init', () => {
     },
 
     get allOpen() {
-      return this.openIds.length === this.report.matches.length;
+      return this.openIds.length === this.groups.flatMap((group) => group.matches).length;
     },
 
     toggleAll() {
@@ -243,8 +288,15 @@ document.addEventListener('alpine:init', () => {
       this.$root.querySelectorAll('details').forEach((row) => (row.open = open));
     },
 
-    openRow(id) {
-      document.getElementById(id).open = true;
+    // Jump to a requirement from the score bar or the gaps list. A hidden "none" row is shown first.
+    goTo(id) {
+      if (this.report.matches.find((match) => match.id === id).match_level === 'none') this.showUnmatched = true;
+      this.$nextTick(() => {
+        const row = document.getElementById(id);
+        row.open = true;
+        row.scrollIntoView();
+        row.querySelector('summary').focus({ preventScroll: true });
+      });
     },
 
     // Runs whenever a row opens or closes, however it was triggered.

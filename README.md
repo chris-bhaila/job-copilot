@@ -11,7 +11,7 @@ The hosted demo runs on sample data because the backend needs Python and an LLM 
     podman build -t job-copilot .
     podman run --rm -p 7860:7860 --env-file .env job-copilot
 
-Then open http://localhost:7860. (`docker` works the same way.)
+Then open http://127.0.0.1:7860. (`docker` works the same way.)
 
 
 

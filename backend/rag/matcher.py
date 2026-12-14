@@ -9,7 +9,7 @@ from pydantic import BaseModel, Field
 from langchain_groq import ChatGroq
 from langchain_core.prompts import ChatPromptTemplate
 
-from app.config import GROQ_API_KEY, GROQ_MODEL
+from app.config import GROQ_API_KEY, GROQ_MAX_RETRIES, GROQ_MODEL, GROQ_TIMEOUT_SECONDS
 from .jd_parser import Requirement, parse_job_description
 from .vectorstore import retrieve
 from .prompts import MATCH_SYSTEM_PROMPT
@@ -52,7 +52,13 @@ class JobFitReport(BaseModel):
 
 
 def _get_llm():
-    return ChatGroq(api_key=GROQ_API_KEY, model=GROQ_MODEL, temperature=0)
+    return ChatGroq(
+        api_key=GROQ_API_KEY,
+        model=GROQ_MODEL,
+        temperature=0,
+        max_retries=GROQ_MAX_RETRIES,
+        timeout=GROQ_TIMEOUT_SECONDS,
+    )
 
 
 def _match_single_requirement(requirement: Requirement) -> MatchResult:

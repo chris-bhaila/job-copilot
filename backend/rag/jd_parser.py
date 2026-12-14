@@ -8,7 +8,7 @@ from pydantic import BaseModel, Field
 from langchain_groq import ChatGroq
 from langchain_core.prompts import ChatPromptTemplate
 
-from app.config import GROQ_API_KEY, GROQ_MODEL
+from app.config import GROQ_API_KEY, GROQ_MAX_RETRIES, GROQ_MODEL, GROQ_TIMEOUT_SECONDS
 from .prompts import JD_EXTRACTION_SYSTEM_PROMPT
 
 
@@ -25,7 +25,13 @@ class ParsedJD(BaseModel):
 
 
 def _get_llm():
-    return ChatGroq(api_key=GROQ_API_KEY, model=GROQ_MODEL, temperature=0)
+    return ChatGroq(
+        api_key=GROQ_API_KEY,
+        model=GROQ_MODEL,
+        temperature=0,
+        max_retries=GROQ_MAX_RETRIES,
+        timeout=GROQ_TIMEOUT_SECONDS,
+    )
 
 
 def parse_job_description(jd_text: str) -> ParsedJD:

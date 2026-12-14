@@ -26,6 +26,8 @@ Labeling rule: **strong** = the resume directly states the skill or activity; **
 
 ### Held-out test results (hybrid retrieval, 3 runs, 159 of 165 samples completed; 6 failed on provider rate limits)
 
+These numbers were produced at git tag `eval-2026-12-12`, against the resume data as of that date. The resume data was later updated to match my current CV (it now includes this project and the LangChain/RAG skills), so re-running the eval on `main` will not reproduce them. To reproduce them, check out the tag.
+
 | Metric                                             | Result          |
 | -------------------------------------------------- | --------------- |
 | Exact-level accuracy                               | 81%             |
@@ -47,4 +49,10 @@ Vector-only retrieval was slightly weaker in the single-run comparison: hit@3 25
 
 ### Label changes after seeing results
 
-See eval/LABEL_LOG.md. Three late corrections were all "none" labels I made from memory that the resume text contradicted.
+See eval/LABEL_LOG.md. Five changes were made after looking at eval output:
+
+- **Resume data (1):** "Docker" was added to `resume_data.py` by mistake and was removed.
+- **Labeling rule clarified (2):** two `jd_01` labels were changed once I pinned down what strong and partial mean.
+- **`none` labels made from memory (2):** `jd_02` and `jd_09` were `none`, but the resume text showed related work, so both became `partial`.
+
+`jd_09` is in the held-out test set, so one held-out label changed after I had seen results. The other four changes touch the dev set or the resume data.
